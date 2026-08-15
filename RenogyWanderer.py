@@ -32,6 +32,22 @@ renogy.serial.stopbits = 1
 renogy.serial.timeout = 2
 renogy.debug = debug
 
+# Some Renogy Wanderer units do not use the default Modbus address of 1.
+# Newer units have been reported to respond at address 255, so scan the
+# known addresses and lock onto the first one that responds for future reads.
+for address in (1, 255):
+        renogy.port = address
+        try:
+                renogy.read_register(0x100)
+        except IOError:
+                if (debug): print("No response at Modbus address:", address)
+        else:
+                if (debug): print("Modbus address found:", address)
+                break
+else:
+        renogy.port = 1
+        if (debug): print("No Modbus address responded, using default address 1")
+
 BATTERY_TYPE = {
     1: 'open',
     2: 'sealed',
